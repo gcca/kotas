@@ -1,0 +1,9 @@
+raylib = ../../raylib-base/build/_deps/raylib-build/raylib
+frameworks = -framework OpenGL -framework Cocoa -framework IOKit -framework CoreFoundation
+
+rule compile
+  command = clang++ -std=c++17 -Wall -Wextra -isystem $raylib/include $in $frameworks -o $out
+  description = Building $out
+
+build sprite: compile sprite.cc $raylib/libraylib.a | $raylib/include/raylib.h $raylib/include/raymath.h
+default sprite

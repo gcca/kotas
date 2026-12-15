@@ -1,0 +1,5 @@
+If:
+  PathMatch: .*\.h
+CompileFlags:
+  Remove: [-std=*]
+  Add: [-xc-header, -std=c23]

@@ -1,0 +1,23 @@
+builddir = build
+gtest = /opt/homebrew/opt/googletest
+
+rule compile
+  command = clang++ -std=c++26 -Wall -Wextra -Wpedantic -isystem $gtest/include -MMD -MF $out.d -c $in -o $out
+  depfile = $out.d
+  deps = gcc
+  description = Compiling $in
+
+rule link
+  command = clang++ $in -L$gtest/lib -lgtest_main -lgtest -o $out
+  description = Linking $out
+
+rule run_tests
+  command = $in
+  description = Running Tests
+  pool = console
+
+build $builddir/ptth.o: compile ptth.cpp
+build $builddir/ptth-test.o: compile ptth-test.cc
+build $builddir/ptth-test: link $builddir/ptth.o $builddir/ptth-test.o
+build test: run_tests $builddir/ptth-test
+default test

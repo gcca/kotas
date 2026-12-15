@@ -1,0 +1,14 @@
+[package]
+name = "doris"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+  name = "doris"
+  path = "doris.rs"
+
+[dependencies]
+tokio = { version = "1.55.0", features = ["full"] }
+socket2 = "0.6"
+native-tls = "0.2"
+tokio-native-tls = "0.3"

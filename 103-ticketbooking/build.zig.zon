@@ -1,0 +1,12 @@
+.{
+    .name = .ticketbooking,
+    .version = "0.0.0",
+    .fingerprint = 0x637d6096e0ead504,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+    },
+}
