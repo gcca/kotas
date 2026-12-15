@@ -1,0 +1,4 @@
+(test
+ (name calc_test)
+ (modules calc calc_test)
+ (libraries alcotest))

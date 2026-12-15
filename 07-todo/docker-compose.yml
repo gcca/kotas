@@ -1,0 +1,13 @@
+name: ticketbooking-dev
+
+services:
+  rqlite-1:
+    image: rqlite/rqlite:latest
+    healthcheck:
+      test: ["CMD", "curl", "-fsSL", "-o", "/dev/null", "http://127.0.0.1:4001/readyz"]
+      interval: 5s
+      timeout: 2s
+      retries: 5    
+    hostname: rqlite-1
+    ports:
+      - 4001:4001

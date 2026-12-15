@@ -1,0 +1,17 @@
+builddir = build
+gtest_lib = /opt/homebrew/opt/googletest/lib
+
+rule compile_test
+  command = clang++ @compile_flags.txt -MMD -MF $out.d $in -L$gtest_lib -lgtest_main -lgtest -o $out
+  depfile = $out.d
+  deps = gcc
+  description = Building $out
+
+rule run_tests
+  command = $in
+  description = Running Tests
+  pool = console
+
+build $builddir/hte-test: compile_test hte-test.cc | compile_flags.txt
+build test: run_tests $builddir/hte-test
+default test

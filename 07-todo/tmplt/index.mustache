@@ -1,0 +1,38 @@
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>todo</title>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/htmx.org@4.0.2"
+      integrity="sha384-6NzMyCdh08UZ4b4M17SJJKQLdDijx4z2IqqKLKD0Q/PzCFQLpFuk3konY0WgqbTy"
+      crossorigin="anonymous">
+    </script>
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bulma@1.0.4/css/bulma.min.css"
+    >
+  </head>
+  <body>
+    <main class="section">
+      {{! begin:content }}
+      <div class="container is-max-tablet">
+        <h1 class="title">Todo</h1>
+        {{! begin:option-buttons }}
+        <div>
+          <button id="btn-update-list" class="button is-info is-light">Update</button>
+          <button class="button is-primary">Add</button>
+        </div> {{! end:option-buttons }}
+
+        <div id="todos"
+             class="mt-4"
+             hx-get="/todo/list"
+             hx-trigger="load, click from:#btn-update-list">
+        </div>
+        
+      </div> {{! end:content }}
+    </main>
+  </body>
+</html>

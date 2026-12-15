@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: lint
+        name: Ruff
+        entry: pdm run -p monthlysub --working-dir .. lint
+        language: system
+        types: [python]
+        files: ^monthlysub/

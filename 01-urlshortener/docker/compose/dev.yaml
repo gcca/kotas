@@ -1,0 +1,47 @@
+name: urlshortener-dev
+
+x-rqlite: &rqlite
+  image: rqlite/rqlite:10.10.2
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4001/readyz"]
+    interval: 2s
+    timeout: 2s
+    retries: 15
+
+services:
+  memcached-1:
+    image: memcached:1.6-alpine
+    hostname: memcached-1
+    ports:
+      - 11211:11211
+
+  rqlite-1:
+    <<: *rqlite
+    hostname: rqlite-1
+    ports:
+      - 4003:4001
+    volumes:
+      - rqlite-1-data:/rqlite/file
+
+  rqlite-2:
+    <<: *rqlite
+    hostname: rqlite-2
+    command: ["-join=rqlite-1:4002"]
+    ports:
+      - 4004:4001
+    volumes:
+      - rqlite-2-data:/rqlite/file
+
+  rqlite-3:
+    <<: *rqlite
+    hostname: rqlite-3
+    command: ["-join=rqlite-1:4002"]
+    ports:
+      - 4005:4001
+    volumes:
+      - rqlite-3-data:/rqlite/file
+
+volumes:
+  rqlite-1-data:
+  rqlite-2-data:
+  rqlite-3-data:
