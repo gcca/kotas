@@ -1,0 +1,29 @@
+[project]
+name = "urlshortener"
+version = "0.1"
+description = "URL Shortener"
+authors = [
+    {name = "gcca", email = "wp@gcca.dev"},
+]
+dependencies = ["flask>=3.1.3"]
+requires-python = ">=3.15"
+license = "AGPL-3.0-or-later"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "setuptools>=84.2.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.pdm]
+distribution = false
+
+[tool.pdm.scripts]
+dev = "flask --app urlshortener run --host 0.0.0.0 --port 8000"
+test = "pytest tests"
+build_ext = "python build_ext.py"
+pre_dev = {composite = ["build_ext"]}
+pre_test = {composite = ["build_ext"]}

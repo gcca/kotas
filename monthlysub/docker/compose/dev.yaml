@@ -1,0 +1,100 @@
+name: monthlysub-dev
+
+x-rabbitmq: &rabbitmq
+  image: rabbitmq:4.3.4-management
+  environment:
+    RABBITMQ_DEFAULT_USER: mq
+    RABBITMQ_DEFAULT_PASS: mq
+    RABBITMQ_ERLANG_COOKIE: monthlysub-dev-rabbitmq
+  configs:
+    - source: rabbitmq-cluster
+      target: /etc/rabbitmq/conf.d/20-cluster.conf
+  healthcheck:
+    test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+    interval: 10s
+    timeout: 5s
+    start_period: 30s
+    start_interval: 2s
+    retries: 5
+
+x-rqlite: &rqlite
+  image: rqlite/rqlite:10.10.2
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4001/readyz"]
+    interval: 2s
+    timeout: 2s
+    retries: 15
+
+services:
+  memcached-1:
+    image: memcached:1.6-alpine
+    hostname: memcached-1
+    ports:
+      - 11211:11211
+
+  rabbitmq-1:
+    <<: *rabbitmq
+    hostname: rabbitmq-1
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq-1-data:/var/lib/rabbitmq
+
+  rabbitmq-2:
+    <<: *rabbitmq
+    hostname: rabbitmq-2
+    ports:
+      - "127.0.0.1:5673:5672"
+    volumes:
+      - rabbitmq-2-data:/var/lib/rabbitmq
+
+  rabbitmq-3:
+    <<: *rabbitmq
+    hostname: rabbitmq-3
+    ports:
+      - "127.0.0.1:5674:5672"
+    volumes:
+      - rabbitmq-3-data:/var/lib/rabbitmq
+
+  rqlite-1:
+    <<: *rqlite
+    hostname: rqlite-1
+    ports:
+      - 4003:4001
+    volumes:
+      - rqlite-1-data:/rqlite/file
+
+  rqlite-2:
+    <<: *rqlite
+    hostname: rqlite-2
+    command: ["-join=rqlite-1:4002"]
+    ports:
+      - 4004:4001
+    volumes:
+      - rqlite-2-data:/rqlite/file
+
+  rqlite-3:
+    <<: *rqlite
+    hostname: rqlite-3
+    command: ["-join=rqlite-1:4002"]
+    ports:
+      - 4005:4001
+    volumes:
+      - rqlite-3-data:/rqlite/file
+
+configs:
+  rabbitmq-cluster:
+    content: |
+      cluster_formation.peer_discovery_backend = classic_config
+      cluster_formation.classic_config.nodes.1 = rabbit@rabbitmq-1
+      cluster_formation.classic_config.nodes.2 = rabbit@rabbitmq-2
+      cluster_formation.classic_config.nodes.3 = rabbit@rabbitmq-3
+
+volumes:
+  rabbitmq-1-data:
+  rabbitmq-2-data:
+  rabbitmq-3-data:
+  rqlite-1-data:
+  rqlite-2-data:
+  rqlite-3-data:

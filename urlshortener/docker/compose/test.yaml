@@ -1,0 +1,14 @@
+name: urlshortener-test
+
+services:
+  rqlite:
+    image: rqlite/rqlite:10.10.2
+    ports:
+      - "4103:4001"
+    tmpfs:
+      - /rqlite/file:uid=1000,gid=1000
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4001/readyz"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
