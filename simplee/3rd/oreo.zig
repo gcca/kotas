@@ -2,11 +2,7 @@ const std = @import("std");
 
 const LogLevel = enum(c_int) { trace, debug, info, warn, err, fatal };
 
-pub fn log(level: LogLevel, text: []const u8, comptime src: std.lang.SourceLocation) void {
-    oreo_log(level, text.ptr, text.len, src.file.ptr, @intCast(src.line));
-}
-
-pub fn logPrint(level: LogLevel, comptime src: std.lang.SourceLocation, comptime fmt: []const u8, args: anytype) void {
+pub fn log(level: LogLevel, comptime src: std.lang.SourceLocation, comptime fmt: []const u8, args: anytype) void {
     var buf: [1024]u8 = undefined;
 
     const text = std.mem.print(&buf, fmt, args) catch {
@@ -14,7 +10,7 @@ pub fn logPrint(level: LogLevel, comptime src: std.lang.SourceLocation, comptime
         return;
     };
 
-    log(level, text, src);
+    oreo_log(level, text.ptr, text.len, src.file.ptr, @intCast(src.line));
 }
 
 extern fn oreo_log(LogLevel, [*]const u8, usize, [*:0]const u8, c_int) void;
